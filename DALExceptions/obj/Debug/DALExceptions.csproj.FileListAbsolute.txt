@@ -1,0 +1,14 @@
+C:\Study\work\epam\trainings_2015\tasks\task10\[EPAM].Users3\DALExceptions\bin\Debug\DALExceptions.dll
+C:\Study\work\epam\trainings_2015\tasks\task10\[EPAM].Users3\DALExceptions\bin\Debug\DALExceptions.pdb
+C:\Study\work\epam\trainings_2015\tasks\task10\[EPAM].Users3\DALExceptions\obj\Debug\DALExceptions.csprojResolveAssemblyReference.cache
+C:\Study\work\epam\trainings_2015\tasks\task10\[EPAM].Users3\DALExceptions\obj\Debug\DALExceptions.dll
+C:\Study\work\epam\trainings_2015\tasks\task10\[EPAM].Users3\DALExceptions\obj\Debug\DALExceptions.pdb
+c:\Study\work\epam\trainings_2015\tasks\GraduationWork\DALExceptions\bin\Debug\DALExceptions.dll
+c:\Study\work\epam\trainings_2015\tasks\GraduationWork\DALExceptions\bin\Debug\DALExceptions.pdb
+c:\Study\work\epam\trainings_2015\tasks\GraduationWork\DALExceptions\obj\Debug\DALExceptions.dll
+c:\Study\work\epam\trainings_2015\tasks\GraduationWork\DALExceptions\obj\Debug\DALExceptions.pdb
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\01\DALExceptions\bin\Debug\DALExceptions.dll
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\01\DALExceptions\bin\Debug\DALExceptions.pdb
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\01\DALExceptions\obj\Debug\DALExceptions.dll
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\01\DALExceptions\obj\Debug\DALExceptions.pdb
+c:\Study\work\epam\trainings_2015\tasks\GraduationWork\01\DALExceptions\obj\Debug\DALExceptions.csprojResolveAssemblyReference.cache

@@ -1,0 +1,49 @@
+﻿@using UIWeb.Helper;
+@*
+    PageData[0] - question
+    PageData[1] - editable or passed
+    PageData[2] - show template
+    PageData[3] - List with select answers by User for current test
+*@
+@if (PageData[2] != null && PageData[2])
+{
+    <div class="panel panel-info quest-container template" id="questTemplate">
+        <button class="btn-add-answer btn btn-primary btn-sm" data-toggle="modal" data-target="#modal">Добавить ответ</button>
+        <div class="panel-heading quest-text"></div>
+    </div>
+
+    <div class="answer-container template" id="answerTemplate">
+        <div class="panel-heading answer-text"></div>
+    </div>
+}
+else
+{
+    var quest = PageData[0] as Entities.QuestionDTO;
+    var Editable = PageData[1]!=null && PageData[1]== true; 
+    var selectAnswers = PageData[3] as List<Guid>;
+
+    if (quest != null)
+    {
+        var answers = SiteHelper.logic.Answer.GetAllForQuestion(quest.Id).ToList();
+
+        <div class="panel panel-info quest-container" quest-id="@quest.Id">
+            <button class="btn-add-answer btn btn-primary btn-sm" data-toggle="modal" data-target="#modal">Добавить ответ</button>
+
+            <div class="panel-heading quest-text">@quest.Text</div>
+            <div class="answers-container">
+                @if (answers.Count > 0)
+                {
+                    foreach (var item in answers)
+                    {
+                        <div class="answer-container 
+                             @if (Editable && item.IsCorrect) {<text>answer-select</text> }
+                             @if (selectAnswers != null && selectAnswers.FindAll(x => x == item.Id).Count > 0) {<text>answer-select</text> } " answer-id="@item.Id">
+                            <div class="answer-text">@item.Text</div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    }
+}
+

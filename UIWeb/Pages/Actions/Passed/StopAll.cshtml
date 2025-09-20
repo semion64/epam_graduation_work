@@ -1,0 +1,22 @@
+﻿@using UIWeb.Helper;
+@using Entities;
+
+@{
+    if (IsAjax && IsPost)
+    {
+        Layout = "";
+
+        var user = Session["LoginUser"] as UserDTO;
+        Guid userID;
+        if(Guid.TryParse(Request.Params["userId"], out userID))
+        {
+            if (user != null && user.Id == userID)
+            {
+                SiteHelper.logic.Passed.StopAll(userID);
+                Cache["CurrentPass"] = 0;
+                Session["NotEndTest"] = null;
+                Response.Write("ok");
+            }
+        }
+    }
+}

@@ -1,0 +1,122 @@
+﻿.big-ava-icon {
+    font-size: 200px;
+    max-width: 500px;
+    height: auto;
+    max-height: 500px;
+    color: #0983ee;
+}
+
+.medium-ava-icon {
+    font-size: 150px;
+    width: 150px;
+    height: auto;
+    max-height: 300px;
+    color: #0983ee;
+}
+
+.small-ava-icon {
+    font-size: 55px;
+    width: 55px;
+    height: auto;
+    max-height: 105px;
+    color: #0983ee;
+}
+
+.hr{
+    border-bottom: solid 1px #0983ee;
+}
+.inline {
+    display: inline-block;
+}
+.no-active {
+    cursor: auto;
+}
+
+.small-margin {
+    margin: 5px;
+}
+
+.small-margin-left {
+    margin-left: 5px;
+}
+
+.list-none {
+    list-style-type: none;
+}
+    .band-list li:nth-child(even) {
+        background-color:#dfe9fc;
+    }
+.band-list li {
+    padding: 10px;
+    border-bottom: solid 1px #9de4fd;
+}
+
+.popover-edit {
+    position: absolute;
+    left:9999px;
+    top:9999px;
+    width: 300px;
+    height: 100px;
+    background-color: green;
+}
+
+.template {
+    visibility: hidden;
+}
+
+.answer-select {
+    background-color: blue !important;
+}
+
+.course-open {
+    color: green;
+}
+
+.course-close {
+    color: red;
+}
+
+.empty {
+    color: gray;
+    margin-top: 20px;
+    text-align: center;
+}
+
+.sizing-box {
+    box-sizing: border-box;
+}
+
+.center {
+    display: block;
+    margin: 0 auto;
+}
+
+.fly-edit {
+    width: 100%;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+textarea.fly-edit {
+    height: 200px;
+}
+
+.margin-top {
+    margin-top:10px;
+}
+
+.margin-bottom {
+    margin-bottom: 10px;
+}
+
+.ellipsis {
+    text-overflow: ellipsis; 
+    overflow: hidden;
+}
+
+.gray {
+    color: gray;
+}
+
+.blue-background {
+    background-color:#d9edf7;
+}

@@ -1,0 +1,154 @@
+﻿@using UIWeb.Helper;
+@using Entities;
+
+@{
+
+    TestDTO test = null;
+    CourseDTO cours = null;
+    var user = Session["LoginUser"] as UserDTO;
+    if (user == null) {
+        Response.Redirect("~/Pages/Errors/AccessDenied.cshtml");
+    }
+
+    try
+    {
+        if (Request.Params["id"] != null)
+        {
+            test = SiteHelper.logic.Test.GetById(Guid.Parse(Request.Params["id"].ToString()));
+            cours = SiteHelper.logic.Course.GetById(test.CourseId);
+        }
+        else
+        {
+            Response.Redirect("~/Pages/Errors/IncorrectId.cshtml");
+            return;
+        }
+    }
+    catch
+    {
+        Response.Redirect("~/Pages/Errors/IncorrectId.cshtml");
+        return;
+    }
+
+    if (!test.Available)
+    {
+        Response.Redirect("~/Pages/Errors/AnavailableTest.cshtml");
+        return;
+    }
+
+    if (!cours.IsPublic && !SiteHelper.logic.Course.IsParticipant(cours.Id, user.Id))
+    {
+        Response.Redirect("~/Pages/Errors/ParticipantAccess.cshtml");
+        return;
+    }
+
+    Page.MainTitle = "Прохождение теста";
+
+
+    var currPassed = Cache["CurrentPass"] as PassedDTO;
+    var alreadyExistPass = false;
+}
+
+@if (cours == null)
+{
+    Response.Redirect("~/Pages/Errors/IncorrectId.cshtml");
+    return;
+}
+
+@RenderPage("~/Pages/Partials/FullView/_Test.cshtml", test)
+
+<input type="hidden" id="testId" value="@test.Id" />
+
+@if (Request.Params["start"] != null)
+{
+    if (currPassed == null)
+    {
+        var passId = Guid.NewGuid();
+        var notEndPass = SiteHelper.logic.Passed.GetNotEndPassed(user.Id);
+        if (notEndPass == null)
+        {
+            currPassed = new PassedDTO(passId, user.Id, test.Id, DateTime.Now, null);
+            SiteHelper.logic.Passed.Start(currPassed);
+            Cache["CurrentPass"] = currPassed;
+        }
+        else if (notEndPass.TestId != test.Id)
+        {
+            alreadyExistPass = true;
+        }
+        else {
+            Cache["CurrentPass"] = notEndPass;
+        }
+    }
+    else
+    {
+        alreadyExistPass = true;
+    }
+}
+
+@if (currPassed != null && currPassed.TestId == test.Id)
+{
+    var questions = SiteHelper.logic.Question.GetAllForTest(test.Id).ToList();
+    var selectAnswers = SiteHelper.logic.Passed.GetSelectAnswers(currPassed.Id).ToList();
+    int timePast = (int)(DateTime.Now - currPassed.TimeStart).TotalSeconds;
+    <div>Прошло:<div id="viewPastTime"></div></div>
+    <div id="questionsContainer">
+        @RenderPage("~/Pages/Partials/Lists/_QuestionsEditable.cshtml", questions, false, selectAnswers)
+    </div>
+    <button id="endTest" user-id="@user.Id" class="btn btn-lg btn-danger center margin-top" passed-id="@currPassed.Id">Завершить тест</button>
+    <input type="hidden" id="timeLimit" value="@test.TimeLimit" />
+    <input type="hidden" id="timePast" value="@timePast" />
+    <input type="hidden" id="userId" value="@user.Id" />
+    <input type="hidden" id="passedId" value="@currPassed.Id" />
+
+    alreadyExistPass = false;
+    @section scriptTimeLimitation{
+        <script src="~/Scripts/timspan-mini.js"></script>
+        <script src="~/Scripts/myown/Tests/timeLimitation.js"></script>
+    }
+}
+else
+{
+    <button id="beginTest" class="btn btn-lg btn-success center margin-top" test-id="@test.Id">Начать тест</button>
+}
+@if (SiteHelper.CheckTestForAdmin(test.Id, user.Id))
+{
+    @section scriptEdit{
+        <script src="~/Scripts/myown/Edit.js"></script>
+    }
+
+    @section scriptEditTest{
+        <script src="~/Scripts/myown/Tests/EditTest.js"></script>
+
+    }
+}
+    
+@if (alreadyExistPass)
+{
+    @section scriptStopAllPassed{
+        <script>
+            $(document).ready(
+                function () {
+                    mainModal($('<div>').text("Вы уже проходите другой тест. Завершите все тесты и попробуйте вновь"),
+                        "Завершение другого теста",
+                        "Да, завершить",
+                        function (e) {
+                           // if (ajFree) {
+                                ajFree = false;
+                                $.ajax({
+                                    type: 'POST',
+                                    url: 'Actions/Passed/StopAll.cshtml',
+                                    data: { userId: "@user.Id" }
+                                }).success(function (msg) {
+                                    if (msg.trim() === "ok") {
+                                        document.location.reload();
+                                    } else {
+                                        mainModalClose();
+                                        AlertError("Произошла ошибка");
+                                    }
+                                }).always(function () { ajFree = true; });
+                            //}
+                        });
+                    $modal.modal('show');
+                });
+        </script>
+    }
+}

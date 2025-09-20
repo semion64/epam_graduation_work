@@ -1,0 +1,136 @@
+﻿@using UIWeb.Helper
+@using Entities;
+
+@RenderPage("~/Pages/Scripts/MustAuth.cshtml")
+
+@{
+
+    Page.MainTitle = "Создание курса";
+
+    bool err = false, errName = false, errFile = false, errText = false;
+    string name = "";
+    string text = "";
+    bool isPublic = true;
+    List<string> errList = new List<string>();
+
+    if (IsPost)
+    {
+        if (Request.Params["name"] != null && Request.Params["name"].Trim().Length >= 5 && Request.Params["name"].Trim().Length <= 255)
+        {
+            name = Request.Params["name"].Trim();
+        }
+        else
+        {
+            errList.Add("Введите название (от 5 до 255 символов)");
+            errName = true;
+        }
+
+        if (Request.Params["text"] != null)
+        {
+            if (Request.Params["text"].Trim().Length > 2500)
+            {
+                errList.Add("Слишком длинное описание (максимум 2500 символов)");
+                errText = true;
+            }
+            else
+            {
+                text = Request.Params["text"].Trim();
+            }
+        }
+
+        isPublic = Request.Params["isPublic"] != null && Request.Params["isPublic"].Equals("1") ? true : false;
+
+        err = errName || errFile || errText;
+        if (!err)
+        {
+            try
+            {
+                var guid = Guid.NewGuid();
+                var newcourse = new CourseDTO(guid,
+                    name,
+                    DateTime.Now,
+                    SiteHelper.logic.User.GetByLogin(User.Identity.Name).Id,
+                    text,
+                    isPublic,
+                    null);
+
+                ImageEntity img = null;
+                if (Request.Files["ava"].ContentLength > 0)
+                {
+                    try
+                    {
+                        byte[] bytes = new byte[(int)Request.Files["ava"].InputStream.Length];
+                        Request.Files["ava"].InputStream.Read(bytes, 0, bytes.Length);
+                        img = new ImageEntity(Guid.NewGuid(), bytes, Request.Files["ava"].ContentType);
+                        SiteHelper.logic.Image.Upload(img);
+                    }
+                    catch (Exception ex)
+                    {
+                        errFile = true;
+                        errList.Add("Ошибка при загрузке картинки. Выберите меньший размер файла");
+                    }
+                }
+
+                if (!errFile)
+                {
+                    newcourse.Image = img;
+
+                    try
+                    {
+                        if (!SiteHelper.logic.Course.Create(newcourse))
+                        {
+                            err = true;
+                            errList.Add("Ошибка при создании. Попробуйте создать заново.");
+                        }
+                    }
+                    catch
+                    {
+                        err = true;
+                        errList.Add("Ошибка при создании. Попробуйте создать заново.");
+                    }
+                }
+            }
+            catch
+            {
+                err = true;
+                errName = true;
+                errList.Add("Проверьте корректность введенных данных");
+            }
+        }
+    }
+}
+
+@if (err)
+{
+    @RenderPage("../../Partials/_FormIncorrect.cshtml", errList);
+}
+else
+{
+    if (IsPost)
+    {
+        Response.Redirect("~/Pages/MyCourses.cshtml?byme=1");
+        return;
+    }
+}
+
+<form method="post" enctype="multipart/form-data">
+    <div class="form-group @if (errName) {<text>has-error</text>} ">
+        <label for="name">Название</label>
+        <input type="text" class="form-control" name="name" id="name" placeholder="Название" value="@name" maxlength="255">
+    </div>
+    <div class="form-group">
+        <input type="checkbox" name="isPublic" id="isPublic" value="1" maxlength="255" @if (isPublic) { <text> checked="checked" </text>  } />
+        <label for="name">Сделать открытым</label>
+        <span class="help-block inline">(Любой пользователь сможет проходить тесты этого курса)</span>
+    </div>
+    <div class="form-group @if (errText) {<text>has-error</text>}">
+        <label for="surname">Описание</label>
+        <textarea id="text" name="text" class="form-control" placeholder="Описание (максимум 2500 символов)" maxlength="2500">@text</textarea>
+    </div>
+    <div class="form-group">
+        <label for="exampleInputFile">Фотография</label>
+        <input name="ava" type="file" id="exampleInputFile">
+        <p class="help-block">Обложка курса</p>
+    </div>
+    <button type="submit" class="btn btn-default">Создать курс</button>
+</form>

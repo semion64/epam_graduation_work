@@ -1,0 +1,45 @@
+﻿@using UIWeb.Helper;
+
+@{
+    var test = PageData[0] as Entities.TestDTO;
+    var user = Session["LoginUser"] as Entities.UserDTO;
+}
+
+@if (test != null)
+{
+    <div class="container unit-container">
+        <div class="row unit-title  blue-background">
+            <!--
+            -->
+            @if (!test.Available)
+            {
+                <span class="gray">@test.Name</span>
+            }
+            else
+            {
+                <a href="~/Pages/TestPassed.cshtml?id=@test.Id">@test.Name</a>
+            }
+        </div>
+        <div class="row unit-text">@test.Text</div>
+        <div class="hr margin-bottom margin-top"></div>
+        <div class="row">
+            <div class="col-xs-9">
+                @if (test.TimeLimit > 0)
+                {
+                    <span class="gray">Ограничение по времени: @TimeSpan.FromMinutes(test.TimeLimit).ToString()</span>
+                }
+                @if (!test.Available)
+                {
+                    <div class="gray">тест не запущен</div>
+                }
+            </div>
+            <div class="gray col-xs-3">
+                @test.Date.ToString("dd.MM.yyyy")
+                @if (user != null && SiteHelper.CheckTestForAdmin(test.Id, user.Id))
+                {
+                    <div><a href="~/Pages/TestEdit.cshtml?id=@test.Id"> <i class="glyphicon glyphicon-edit"></i>Редактировать </a></div>
+                }
+            </div>
+        </div>
+    </div>
+}

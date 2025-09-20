@@ -1,0 +1,44 @@
+﻿@using UIWeb.Helper;
+
+@{
+    Page.MainTitle = "Список пользователей";
+    var users = SiteHelper.logic.User.GetAll().ToArray();
+    Guid? userID = null;
+}
+
+@if (users.Length > 0)
+{
+    if (User.IsInRole(Entities.Roles.Admin.ToString()))
+    {
+        userID = SiteHelper.logic.User.GetByLogin(User.Identity.Name).Id;
+    }
+
+    <ul class="list-none band-list">
+        @foreach (var item in users)
+        {
+            <li class="row">
+                <div class="col-xs-1">
+                @RenderPage("Partials/Images/_SmallAva.cshtml", item)
+                </div>
+                <div class="col-xs-10">
+                    <a href="~/Pages/DetalView.cshtml?id=@item.Id">@item.Name @item.SecondName</a>
+                </div>
+                @if (userID != null)
+                {
+                    <div class="col-xs-1">
+                        @if (userID != item.Id)
+                        {
+                        <a href="~/Pages/Actions/User/DeleteUser.cshtml?id=@item.Id">
+                            <i class="glyphicon glyphicon-remove"></i>
+                        </a>
+                        }
+                   </div>
+                }
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <div class="alert alert-info">Список пуст</div>
+}

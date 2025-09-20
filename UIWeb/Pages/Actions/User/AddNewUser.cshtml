@@ -1,0 +1,212 @@
+﻿@using UIWeb.Helper
+@using Entities;
+
+@{
+    Page.MainTitle = "Регистрация";
+
+    bool err = false, errName = false,  errSurname = false, errDate = false, errLogin = false, errPass = false, errRePass = false, errFile = false;
+    string date = "";
+    string name = "";
+    string surname = "";
+    string login = "";
+    string pass = "";
+    DateTime? dateTime = null;
+    List<string> errList = new List<string>();
+
+    if (IsPost)
+    {
+        if (Request.Params["login"] != null && Request.Params["login"].Length > 0)
+        {
+            login = Request.Params["login"];
+        }
+        else
+        {
+            errList.Add("Введите логин");
+            errLogin = true;
+        }
+
+        if (Request.Params["pass"] != null)
+        {
+            if (Request.Params["pass"].Length >= 5)
+            {
+                if (Request.Params["repass"] != null && Request.Params["repass"].Equals(Request.Params["pass"]))
+                {
+                    pass = Request.Params["pass"];
+                }
+                else
+                {
+                    errList.Add("Пароли не совпадают");
+
+                    errRePass = true;
+                }
+            }
+            else
+            {
+                errList.Add("Пароль должен быть длиннее 5-ти символов");
+                errPass = true;
+            }
+        }
+        else
+        {
+            errList.Add("Введите пароль");
+            errLogin = true;
+        }
+        
+        if (Request.Params["name"] != null)
+        {
+            name = Request.Params["name"].Trim();
+        }
+
+        if (Request.Params["surname"] != null)
+        {
+            surname = Request.Params["surname"].Trim();
+        }
+
+        if (Request.Params["birthDay"] != null)
+        {
+            date = Request.Params["birthDay"].Trim();
+        }
+
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 50)
+        {
+            errName = true;
+            errList.Add("имя должно содержать от 0 до 50 символов");
+        }
+
+        if (string.IsNullOrWhiteSpace(surname) || surname.Length > 50)
+        {
+            errSurname = true;
+            errList.Add("фамилия должно содержать от 0 до 50 символов");
+        }
+
+        try
+        {
+            dateTime = Convert.ToDateTime(date);
+
+            if (((DateTime)dateTime).Year < BLL.UserBLL.MinYear || ((DateTime)dateTime) > DateTime.Now)
+            {
+                errDate = true;
+                errList.Add("Дата должна быть больше 1901 и не более текущего дня");
+            }
+        }
+        catch
+        {
+            errDate = true;
+            errList.Add("Неверно введена дата");
+
+        }
+
+        err = errDate || errLogin || errName || errPass || errRePass || errSurname || errFile;
+        if (!err)
+        {
+            try
+            {
+                var guid = Guid.NewGuid();
+                var newuser = new UserDTO(guid, name, surname, (DateTime)dateTime);
+
+                ImageEntity img = null;
+                if (Request.Files["ava"].ContentLength > 0)
+                {
+                    try
+                    {
+                        byte[] bytes = new byte[(int)Request.Files["ava"].InputStream.Length];
+                        Request.Files["ava"].InputStream.Read(bytes, 0, bytes.Length);
+                        img = new ImageEntity(Guid.NewGuid(), bytes, Request.Files["ava"].ContentType);
+                        SiteHelper.logic.Image.Upload(img);
+                    }
+                    catch (Exception ex)
+                    {
+                        errFile = true;
+                        errList.Add("Ошибка при загрузке картинки. Выберите меньший размер файла");
+                    }
+                }
+
+                if (!errFile)
+                {
+                    newuser.Image = img;
+                    SiteHelper.logic.User.RegistUser(newuser, login, pass, Entities.Roles.User);
+                }
+            }
+            catch (BLL.BLLAlreadyExistsException)
+            {
+                err = true;
+                errLogin = true;
+                errList.Add("Пользователь с данным логином уже существует");
+            }
+            catch(Exception ex)
+            {
+                err = true;
+                errName = true;
+                errDate = true;
+                errLogin = true;
+                errPass = true;
+                errRePass = true;
+                errList.Add("Проверьте корректность введенных данных");
+            }
+        }
+    }
+}
+
+@if (err)
+{
+    <div class="alert alert-danger">
+        форма заполнена некорректно
+        @if (errList.Count > 0)
+        {
+            <ul>
+            @foreach (var item in errList)
+            {
+                <li>@item</li>
+            }
+            </ul>
+        }
+    </div>
+}
+else
+{
+    if (IsPost)
+    {
+        name = "";
+        date = null;
+        <div class="alert alert-success">
+            Регистрация прошла успешно
+        </div>
+        return;
+     }
+}
+
+<form method="post" enctype="multipart/form-data">
+    <div class="form-group @if (errLogin)
+    {<text>has-error</text>} ">
+        <label for="login">Логин</label>
+        <input type="text" class="form-control" name="login" id="login" placeholder="Логин" value="@login">
+    </div>
+    <div class="form-group @if (errPass)
+    {<text>has-error</text>}">
+        <label for="pass">Пароль</label>
+        <input type="password" class="form-control" id="pass" name="pass" placeholder="Пароль">
+    </div>
+    <div class="form-group @if (errRePass)
+    {<text>has-error</text>}">
+        <label for="repass">Повторите пароль</label>
+        <input type="password" class="form-control" id="repass" name="repass" placeholder="Повторите пароль">
+    </div>
+    <div class="form-group @if (errName) {<text>has-error</text>} ">
+        <label for="name">Имя</label>
+        <input type="text" class="form-control" name="name" id="name" placeholder="Имя пользователя" value="@name">
+    </div>
+    <div class="form-group @if (errSurname) {<text>has-error</text>} ">
+        <label for="surname">Фамилия</label>
+        <input type="text" class="form-control" name="surname" id="surname" placeholder="Фамилия пользователя" value="@surname">
+    </div>
+    <div class="form-group @if (errDate) {<text>has-error</text>}">
+        <label for="birthDay">День рождения</label>
+        <input type="date" class="form-control" id="birthDay" name="birthDay" placeholder="День рождения" value="@date">
+    </div>
+    <div class="form-group">
+        <label for="exampleInputFile">Фотография</label>
+        <input name="ava" type="file" id="exampleInputFile">
+        <p class="help-block">Аватарка пользователя.</p>
+    </div>
+    <button type="submit" class="btn btn-default">Зарегистрироваться</button>
+</form>

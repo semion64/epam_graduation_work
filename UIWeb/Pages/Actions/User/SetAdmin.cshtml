@@ -1,0 +1,41 @@
+﻿@using UIWeb.Helper
+@using Entities;
+
+@RenderPage("~/Pages/Scripts/MustAdmin.cshtml");
+
+@{
+    Layout = null;
+    if (Request.Params["action"] != null && Request.Params["userId"] != null)
+    {
+        try
+        {
+            if (SiteHelper.CheckRole(Guid.Parse(Request.Params["userId"].ToString()), Entities.Roles.SuperAdmin))
+            {
+                Response.Redirect("../../Errors/AccessDenied.cshtml");
+                return;
+            }
+
+            if (Request.Params["action"].ToString() == "False")
+            {
+                SiteHelper.logic.User.SetRole(Guid.Parse(Request.Params["userId"].ToString()), Entities.Roles.Admin);
+                Response.Write("Назначен админом");
+
+            }
+            else
+            {
+                SiteHelper.logic.User.RemoveRole(Guid.Parse(Request.Params["userId"].ToString()), Entities.Roles.Admin);
+                Response.Write("Права админа сняты");
+            }
+        }
+        catch(Exception ex)
+        {
+            Response.Write("Ошибка");
+            return;
+        }
+    }
+    else
+    {
+        Response.Write("Ошибка");
+        return;
+    }
+}

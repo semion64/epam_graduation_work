@@ -1,0 +1,61 @@
+﻿
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>@Page.Title</title>
+        <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+        <link href="~/Styles/Main.css" rel="stylesheet" />
+        <link href="~/Styles/Units.css" rel="stylesheet" />
+        <meta http-equiv="Cache-Control" content="no-cache">
+        @*@RenderSection("head", required: false)*@
+    </head>
+<body>
+    <div class="container">
+        <div class="row">
+            @RenderPage("Pages/Partials/_Header.cshtml")
+            </div>
+        <div class="row">
+            <div class="panel panel-primary sizing-box">
+                <div class="panel-heading">
+                    @Page.MainTitle
+                </div>
+                <div class="panel-body  sizing-box">
+                    @RenderBody()
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title" id="modalTitle">Modal title</h4>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <p>One fine body&hellip;</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal" id="modalButtonClose">Close</button>
+                    <button type="button" class="btn btn-primary" id="modalButton">Save changes</button>
+                </div>
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal-dialog -->
+    </div><!-- /.modal -->
+
+    <div class="panel panel-success" id="editPopover"></div>
+    <script src="~/Scripts/jquery-2.1.4.min.js"></script>
+    <script src="~/Scripts/bootstrap.min.js"></script>
+    <script src="~/Scripts/jquery.form.js"></script>
+    <script src="~/Scripts/myown/Main.js"></script>
+        @RenderSection("scriptSetAdmin", false)
+        @RenderSection("scriptEdit", false)
+        @RenderSection("scriptEditCourse", false)
+        @RenderSection("scriptWannaBeParticipant", false) 
+        @RenderSection("scriptAddQuestion", false)
+        @RenderSection("scriptStopAllPassed", false)
+        @RenderSection("scriptTimeLimitation", false)
+        @RenderSection("scriptEditTest", false)
+    </body>
+</html>

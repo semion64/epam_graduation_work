@@ -1,0 +1,42 @@
+﻿@using UIWeb.Helper;
+@using Entities;
+
+    @{
+        var test = PageData[0] as Entities.TestDTO;
+        var timeLimit = new TimeSpan(0, test.TimeLimit, 0);
+        var user = Session["LoginUser"] as UserDTO;
+    }
+
+    @if (test != null)
+    {
+        <div class="container unit-container" id="testDetail">
+            <div class="row unit-title blue-background" id="testName">@test.Name</div>
+            <div class="row unit-text detal-text" id="testText">@test.Text</div>
+            <div class="hr margin-top margin-bottom"></div>
+            <div class="gray">
+                Ограничение по времени:
+                <span id="timeLimit">
+                    @if (test.TimeLimit > 0)
+                {
+                        @TimeSpan.FromMinutes(test.TimeLimit).ToString()
+                    }
+                    else
+                    {
+                        <text>Отсутствует</text>
+                    }
+                </span>
+            </div>
+            @if (!test.Available)
+            {
+                <div class="gray">
+                    тест не запущен
+                    @if (user != null && SiteHelper.CheckTestForAdmin(test.Id, user.Id))
+                    {
+                        <button id="startTest">Запустить</button>
+                    }
+                </div>
+            }
+
+            <div id="courseDate">Дата создания: @test.Date.ToString("dd.MM.yyyy")</div>
+        </div>
+    }

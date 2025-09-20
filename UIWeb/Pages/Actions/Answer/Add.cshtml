@@ -1,0 +1,80 @@
+﻿@using UIWeb.Helper;
+@using Entities;
+@*
+    RESPONSE_FIELDS:
+    succ: false
+        cause:  test
+                access
+                empty_text
+                large_text
+                type
+    succ: true
+        id:     'created_question_id'
+*@
+
+@{
+    Layout = null;
+
+    if (IsAjax && IsPost)
+    {
+        if (Request.Params["quest"] == null)
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"quest\" }");
+            return;
+        }
+
+        try
+        {
+            if (!SiteHelper.CheckQuestionForAdmin(Guid.Parse(Request.Params["quest"].ToString()),
+                ((UserDTO)Session["LoginUser"]).Id))
+            {
+                Response.Write("{ \"succ\": false, \"cause\": \"access\" }");
+                return;
+            }
+        }
+        catch(Exception ex)
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"access\" }");
+            return;
+        }
+
+        if (Request.Params["text"] == null || string.IsNullOrEmpty(Request.Params["text"].ToString()))
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"empty_text\" }");
+            return;
+        }
+
+        if (Request.Params["text"].ToString().Length > SiteHelper.MaxTextLength)
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"large_text\" }");
+            return;
+        }
+
+        try
+        {
+            var id = Guid.NewGuid();
+
+            SiteHelper.logic.Answer.Add(
+                new AnswerDTO(id,
+                Guid.Parse(Request.Params["quest"].ToString()),
+                Request.Params["text"].ToString(),
+                false,
+                0,
+                null));
+
+            Response.Write(string.Format("{{ \"succ\": true, \"id\": \"{0}\" }}", id.ToString()));
+        }
+        catch(Exception ex)
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"db\" }");
+            return;
+        }
+    }
+    else
+    {
+        if (IsPost)
+        {
+            //...
+        }
+    }
+}

@@ -1,0 +1,46 @@
+﻿@using UIWeb.Helper;
+@using Entities;
+
+@{
+
+    PassedDTO passed = null;
+    var user = Session["LoginUser"] as UserDTO;
+    if (user == null)
+    {
+        Response.Redirect("~/Pages/Errors/AccessDenied.cshtml");
+        return;
+    }
+
+    try
+    {
+        if (Request.Params["id"] != null)
+        {
+            passed = SiteHelper.logic.Passed.GetById(Guid.Parse(Request.Params["id"].ToString()));
+        }
+        else
+        {
+            Response.Redirect("~/Pages/Errors/IncorrectId.cshtml");
+            return;
+        }
+    }
+    catch(Exception ex)
+    {
+        Response.Redirect("~/Pages/Errors/IncorrectId.cshtml");
+        return;
+    }
+
+    if (passed == null || passed.UserId != user.Id)
+    {
+        Response.Redirect("~/Pages/Errors/AccessDenied.cshtml");
+        return;
+    }
+}
+
+<div>
+    Тест завершен
+</div>
+
+@if (Request.Params["limit"] != null && Request.Params["limit"].ToUpper().Equals("TRUE"))
+{
+    <div>Время истекло</div>
+}

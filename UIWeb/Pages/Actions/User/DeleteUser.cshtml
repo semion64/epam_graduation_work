@@ -1,0 +1,80 @@
+﻿@using UIWeb.Helper
+@using Entities;
+
+@RenderPage("~/Pages/Scripts/MustAdmin.cshtml");
+
+@{
+    Page.MainTitle = "Удаление пользователя";
+
+    UserDTO user = null;
+    bool err = false;
+    string userId = "";
+    if (IsPost)
+    {
+        try
+        {
+            userId = Session["id"].ToString();
+            if (SiteHelper.CheckRole(Guid.Parse(userId), Entities.Roles.SuperAdmin))
+            {
+                Response.Redirect("../../Errors/AccessDenied.cshtml");
+                return;
+            }
+
+            Session["id"] = 0;
+            SiteHelper.logic.User.Delete(new Guid(userId));
+        }
+        catch
+        {
+            err = true;
+        }
+    }
+    else
+    {
+        try
+        {
+            user = SiteHelper.logic.User.GetById(new Guid(Request.Params["id"]));
+            Session["id"] = Request.Params["id"];
+        }
+        catch
+        {
+            err = true;
+        }
+    }
+
+}
+
+@if (!IsPost)
+{
+    if (err)
+    {
+        <div class="alert alert-danger">
+            Не могу найти пользователя. Возможно пользователь уже был удален
+        </div>
+    }
+    else
+    {
+        @RenderPage("../../Partials/_UserPreview.cshtml", user);
+        <div>
+            <form method="post" class="">
+                Вы уверены что хотите удалить этого пользователя <i class="glyphicon glyphicon-question-sign"></i>
+                <a href="~/Pages/UserList.cshtml" class="btn btn-default">Нет</a> 
+                <button class="btn btn-danger">Удалить</button>
+            </form>
+        </div>
+    }
+}
+else
+{
+    if (!err)
+    {
+        <div class="alert alert-success">
+            Пользователь успешно удален
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger">
+            Пользователь уже был удален
+        </div>
+    }
+}

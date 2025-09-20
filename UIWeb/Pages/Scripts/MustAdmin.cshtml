@@ -1,0 +1,4 @@
+﻿@if (!User.IsInRole(Entities.Roles.Admin.ToString()))
+{
+    Response.Redirect("~/Pages/Errors/AccessDenied.cshtml");
+}

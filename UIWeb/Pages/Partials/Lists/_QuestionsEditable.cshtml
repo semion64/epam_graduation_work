@@ -1,0 +1,20 @@
+﻿@using Entities;
+@*
+    PageData[0] - question
+    PageData[1] - editable or passed
+    PageData[2] - List with select answers by User for current test
+*@
+
+@{
+    var question = PageData[0] as IEnumerable<Entities.QuestionDTO>;
+}
+
+@if (question != null)
+{
+    foreach (var item in question)
+    {
+        @RenderPage("~/Pages/Partials/Units/_QuestionEditable.cshtml", item, PageData[1], false, PageData[2])
+    }
+}
+
+@RenderPage("~/Pages/Partials/Units/_QuestionEditable.cshtml", 0, PageData[1], true)

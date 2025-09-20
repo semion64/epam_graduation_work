@@ -1,0 +1,11 @@
+﻿@{
+    var tests = PageData[0] as IEnumerable<Entities.TestDTO>;
+}
+
+@if (tests != null)
+{
+    foreach (var item in tests)
+    {
+        @RenderPage("~/Pages/Partials/Units/_Test.cshtml", item, PageData[1])
+    }
+}

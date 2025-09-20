@@ -1,0 +1,41 @@
+﻿.unit-container {
+    max-width: 700px;
+    background-color: white;
+    border: solid 1px #337ab7;
+    border-radius: 5px;
+    margin: 0 auto;
+    margin-top: 10px;
+}
+.detal-container {
+    max-width: none;
+}
+
+
+.unit-title {
+    font-size: 15pt;
+    color: #4185be;
+    border-bottom: solid 1px #337ab7;
+    padding: 5px;
+    text-overflow: ellipsis; 
+    overflow: hidden;
+}
+
+.unit-text {
+    padding-left: 10px;
+    text-overflow: ellipsis; 
+    overflow: hidden;
+    word-wrap: break-word;
+    max-height: 100px;
+    white-space: pre-wrap;
+}
+
+.detal-text {
+    max-height: none;
+}
+
+.unit-image {
+ text-align: center;
+}
+.unit-image img {
+    margin: 0 auto;
+}

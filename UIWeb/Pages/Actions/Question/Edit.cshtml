@@ -1,0 +1,23 @@
+﻿@{
+    Layout = null;
+
+    if (IsAjax && IsPost)
+    {
+        if (Request.Params["act"] != null)
+        {
+            switch (Request.Params["act"])
+            {
+                case "text":
+                    Response.Write("{ \"succ\": true, \"back\": \"value\" }");
+                    break;
+            }
+        }
+    }
+    else
+    {
+        if (IsPost)
+        {
+            //...
+        }
+    }
+}

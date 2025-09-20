@@ -1,0 +1,131 @@
+﻿@using UIWeb.Helper;
+@using Entities;
+@*
+    RESPONSE_FIELDS:
+    succ: false
+        cause:  test
+                access
+                empty_text
+                large_text
+                type
+    succ: true
+        id:     'created_question_id'
+*@
+
+@{
+    Layout = null;
+
+    byte type = 0;
+    byte weight = 1;
+
+    if (IsAjax && IsPost)
+    {
+        if (Request.Params["testId"] == null)
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"test\" }");
+            return;
+        }
+
+        try
+        {
+            if (!SiteHelper.CheckTestForAdmin(Guid.Parse(Request.Params["testId"].ToString()),
+                ((UserDTO)Session["LoginUser"]).Id))
+            {
+                Response.Write("{ \"succ\": false, \"cause\": \"access\" }");
+                return;
+            }
+        }
+        catch(Exception ex)
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"access\" }");
+            return;
+        }
+
+        if (Request.Params["text"] == null || string.IsNullOrEmpty(Request.Params["text"].ToString()))
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"empty_text\" }");
+            return;
+        }
+
+        if (Request.Params["text"].ToString().Length > 2500)
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"large_text\" }");
+            return;
+        }
+
+        if (Request.Params["type"] == null)
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"type\" }");
+            return;
+        }
+
+        if (!byte.TryParse(Request.Params["type"], out type))
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"type\" }");
+            return;
+        }
+
+        if (Request.Params["weight"] == null)
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"weight\" }");
+            return;
+        }
+
+        if (!byte.TryParse(Request.Params["weight"], out weight))
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"weight\" }");
+            return;
+        }
+
+        ImageEntity img = null;
+        if (Request.Files["ava"] != null)
+        {
+            var file = Request.Files["ava"];
+            if (file.ContentLength > 0)
+            {
+                try
+                {
+                    byte[] bytes = new byte[(int)file.InputStream.Length];
+                    file.InputStream.Read(bytes, 0, bytes.Length);
+                    img = new ImageEntity(Guid.NewGuid(), bytes, file.ContentType);
+                    SiteHelper.logic.Image.Upload(img);
+                }
+                catch (Exception ex)
+
+                {
+                    Response.Write("{ \"succ\": false, \"cause\": \"load_image\" }");
+                    return;
+                }
+            }
+        }
+
+        try
+        {
+            var id = Guid.NewGuid();
+
+            SiteHelper.logic.Question.Add(
+                new QuestionDTO(id,
+                Guid.Parse(Request.Params["testId"].ToString()),
+                Request.Params["text"].ToString(),
+                type,
+                0,
+                1,
+                img));
+
+            Response.Write(string.Format("{{ \"succ\": true, \"id\": \"{0}\" }}", id.ToString()));
+
+        }
+        catch(Exception ex)
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"db\" }");
+            return;
+        }
+    }
+    else
+    {
+        if (IsPost)
+        {
+            //...
+        }
+    }
+}

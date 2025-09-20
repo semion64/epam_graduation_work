@@ -1,0 +1,28 @@
+﻿@using Entities;
+@using UIWeb.Helper;
+@*
+    Page.LoadImage
+*@
+@{ 
+    Page.LoadImage = null;
+    if (PageData[0] == null)
+    {
+        return;
+    }
+
+    var file = (HttpPostedFileBase)PageData[0];
+    if (file.ContentLength > 0)
+    {
+        try
+        {
+            byte[] bytes = new byte[(int)file.InputStream.Length];
+            file.InputStream.Read(bytes, 0, bytes.Length);
+            Page.LoadImage = new ImageEntity(Guid.NewGuid(), bytes, file.ContentType);
+            SiteHelper.logic.Image.Upload(Page.LoadImage);
+        }
+        catch (Exception ex)
+        {
+            return;
+        }
+    }
+}

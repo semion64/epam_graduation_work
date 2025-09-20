@@ -1,0 +1,104 @@
+﻿@using UIWeb.Helper;
+@using Entities;
+
+@{
+    bool admin = false;
+    Page.MainTitle = "Детальный просмотр";
+
+    UserDTO user = null;
+    bool err = false;
+    try
+    {
+        user = SiteHelper.logic.User.GetById(new Guid(Request.Params["id"].ToString()));
+    }
+    catch
+    {
+        err = true;
+    }
+
+    if (user == null)
+    {
+        err = true;
+    }
+}
+
+@if (!err)
+{
+    <div class="container">
+        <div class="row">
+            <h2>
+                @user.Name @user.SecondName
+            </h2>
+        </div>
+        <div class="row">
+            <div class="col-xs-4">
+                <div class="row">
+                    Дата Рождения: @user.BirthDate.ToString("dd.MM.yyyy")
+                </div>
+                @if ((User.Identity.IsAuthenticated && user.Id == SiteHelper.logic.User.GetByLogin(User.Identity.Name).Id))
+                {
+                    <div class="row">
+                        <a class="btn btn-default" href="~/Pages/Actions/User/EditUser.cshtml?id=@user.Id">
+                            Редактировать
+                        </a>
+                    </div>
+                }
+                @if (User.IsInRole(Entities.Roles.SuperAdmin.ToString()))
+                {
+                    admin = SiteHelper.CheckRole(user.Id, Entities.Roles.Admin);
+                    <div class="panel">
+                        @if (SiteHelper.CheckRole(user.Id, Entities.Roles.User))
+                        {
+                            if (!SiteHelper.CheckRole(user.Id, Entities.Roles.SuperAdmin))
+                            {
+                                if (admin == false)
+                                {
+                                    <button class="btn btn-success admin-link" id="setAdmin">Назначить админом</button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-danger admin-link" id="delAdmin">Снять права админа</button>
+                                }
+                            }
+                            else
+                            {
+                                <button class="btn btn-danger no-active">Пользователь обладает правами супер-админа</button>
+                            }
+                        }
+                    </div>
+                }
+
+                @if (User.IsInRole(Entities.Roles.Admin.ToString()))
+                {
+                    <a href="~/Pages/Actions/User/DeleteUser.cshtml?id=@user.Id">
+                        Удалить пользователя
+                    </a>
+                }
+            </div>
+            <div class="cols-xs-8">
+                @RenderPage("Partials/Images/_BigAva.cshtml", user)
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-danger">Неверный идентификатор пользователя</div>
+}
+
+@section scriptSetAdmin{
+    <script type="text/javascript">
+        $('.admin-link').click(
+            function () {
+                $btn = $(this);
+                $btn.prop("disabled", true);
+                $.ajax({
+                    method: "POST",
+                    url: "Actions/User/SetAdmin.cshtml",
+                    data: { action: "@admin", userId: "@user.Id" }
+                }).success(function (msg) {
+                    $btn.text(msg);
+                })
+            });
+    </script>
+}

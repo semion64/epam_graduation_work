@@ -1,0 +1,11 @@
+﻿@{ 
+    if (User.Identity.IsAuthenticated)
+    {
+        var user = UIWeb.Helper.SiteHelper.logic.User.GetByLogin(User.Identity.Name);
+        Response.Redirect(string.Format("DetalView.cshtml?id={0}", user.Id));
+    }
+    else
+    {
+        Response.Redirect("Default.cshtml");
+    }
+}

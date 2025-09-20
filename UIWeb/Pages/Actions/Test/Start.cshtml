@@ -1,0 +1,60 @@
+﻿@using Entities;
+@using UIWeb.Helper;
+
+@{
+    Layout = null;
+
+    if (IsAjax && IsPost)
+    {
+        var user = Session["LoginUser"] as UserDTO;
+        if (user == null)
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"access\", \"back\": \"text\", \"text\": \"Отказано в доступе\" }");
+            return;
+        }
+
+        if (Request.Params["id"] == null)
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"course\", \"back\": \"text\", \"text\": \"Теста не существует\" }");
+            return;
+        }
+
+        TestDTO test = null;
+        try
+        {
+            test = SiteHelper.logic.Test.GetById(Guid.Parse(Request.Params["id"]));
+        }
+        catch (Exception)
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"course\", \"back\": \"text\", \"text\": \"Теста не существует\" }");
+            return;
+        }
+
+        test.Available = true;
+        try
+        {
+            if (SiteHelper.logic.Test.Update(test))
+            {
+                Response.Write("{ \"succ\": true, \"back\": \"val\" }");
+                return;
+            }
+            else
+            {
+                Response.Write("{ \"succ\": false, \"caues\":\"db\", \"back\": \"text\", \"text\":\"Попробуйте еще раз\" }");
+                return;
+            }
+        }
+        catch
+        {
+            Response.Write("{ \"succ\": false, \"caues\":\"db\", \"back\": \"text\", \"text\":\"Попробуйте еще раз\" }");
+            return;
+        }
+    }
+    else
+    {
+        if (IsPost)
+        {
+            //...
+        }
+    }
+}

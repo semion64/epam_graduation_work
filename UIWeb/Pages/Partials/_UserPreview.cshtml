@@ -1,0 +1,24 @@
+﻿@using Entities
+
+@{
+    UserDTO user = null;
+    try
+    {
+        user = (UserDTO)PageData[0];
+    }
+    catch
+    { }
+}
+
+@if (user != null)
+{
+    <div class="panel panel-info">
+        <div class="panel-heading">
+            @user.Name
+        </div>
+        <div class="panel-body">
+        </div>
+    </div>
+}
+
+

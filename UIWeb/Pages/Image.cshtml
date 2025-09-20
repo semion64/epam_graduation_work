@@ -1,0 +1,58 @@
+﻿@using Entities
+@using UIWeb.Helper;
+@using System.Drawing;
+
+@{
+    if (!string.IsNullOrWhiteSpace(Request.Params["id"]))
+    {
+        ImageEntity img = null;
+        SiteHelper.logic.Image.Get(Guid.Parse(Request.Params["id"]), out img);
+        try
+        {
+            if (img != null)
+            {
+                MemoryStream ms = new MemoryStream(img.Array);
+                Bitmap bit = new Bitmap(ms);
+
+                Bitmap bitSmall;
+                if (Request.Params["size"] != null)
+                {
+                    switch (Request.Params["size"])
+                    {
+                        case "small":
+                            {
+                                bitSmall = SiteHelper.ScaleImage(bit, 100, 100);
+                            }
+
+                            break;
+                        case "big":
+                            {
+                                bitSmall = SiteHelper.ScaleImage(bit, 500, 500);
+                            }
+
+                            break;
+                        default:
+                            {
+                                bitSmall = bit;
+                            }
+
+                            break;
+                    }
+                }
+                else
+                {
+                    bitSmall = bitSmall = SiteHelper.ScaleImage(bit, 500, 500);
+                }
+
+                Response.ContentType = img.MIME;
+                ImageConverter converter = new ImageConverter();
+                Response.WriteBinary((byte[])converter.ConvertTo(bitSmall, typeof(byte[])));
+                return;
+            }
+        }
+        catch(Exception ex)
+        {
+            throw ex;
+        }
+    }
+}

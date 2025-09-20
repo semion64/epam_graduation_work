@@ -1,0 +1,22 @@
+﻿@using UIWeb.Helper
+
+@{
+    if (IsPost)
+    {
+        if (Request.Params["login"] != null && Request.Params["pass"] != null)
+        {
+            if (SiteHelper.logic.User.LogIn(Request.Params["login"], Request.Params["pass"]))
+            {
+                FormsAuthentication.SetAuthCookie(Request.Params["login"], true);
+                Session["LoginUser"] = SiteHelper.logic.User.GetByLogin(Request.Params["login"]);
+                Response.Redirect("~/Default.cshtml");
+            }
+        }
+    }
+    else
+    {
+        Response.Redirect("../Errors/Default.cshtml");
+    }
+}
+
+<div class="alert alert-danger">Неверное имя пользователя или пароль</div>

@@ -1,0 +1,18 @@
+﻿@{
+    List<string> errList = PageData[0] as List<string>;
+}
+
+<div class="alert alert-danger">
+    форма заполнена некорректно
+ 
+    @if (errList != null && errList.Count > 0)
+    {
+        <ul>
+            @foreach (var item in errList)
+                {
+                <li>@item</li>
+                }
+        </ul>
+    }
+</div>
+

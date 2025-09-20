@@ -1,0 +1,36 @@
+﻿@{
+    var course = PageData[0] as Entities.CourseDTO;
+}
+
+@if (course != null)
+{
+   <div class="container unit-container">
+        <div class="row unit-title">
+            <a href="~/Pages/CourseDetal.cshtml?id=@course.Id">@course.Name</a>
+        </div>
+        <div class="row">
+            <div class="col-xs-12 col-sm-3 unit-image">
+                @RenderPage("~/Pages/Partials/Images/_MediumAva.cshtml", course)
+            </div>
+            <div class="col-xs-12 col-sm-9">
+                <div class="unit-text">
+                    @course.Text
+                </div>
+                <div>
+                    Доступ:
+                    @if (course.IsPublic)
+                    {
+                       <i class="course-open glyphicon glyphicon-cloud"  title="Любой желающий может проходить тесты данного курса"></i>
+                       <span class="course-open">Открытый</span>
+                    }
+                    else
+                    {
+                        <i class="course-close glyphicon glyphicon-lock" title="Только участники курса могут проходить его тесты"></i>
+                        <span class="course-open">Закрытый</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+

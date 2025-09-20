@@ -1,0 +1,9 @@
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\Entities\bin\Debug\Entities.dll
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\Entities\bin\Debug\Entities.pdb
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\Entities\obj\Debug\Entities.dll
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\Entities\obj\Debug\Entities.pdb
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\01\Entities\bin\Debug\Entities.dll
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\01\Entities\bin\Debug\Entities.pdb
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\01\Entities\obj\Debug\Entities.dll
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\01\Entities\obj\Debug\Entities.pdb
+c:\Study\work\epam\trainings_2015\tasks\GraduationWork\01\Entities\obj\Debug\Entities.csprojResolveAssemblyReference.cache

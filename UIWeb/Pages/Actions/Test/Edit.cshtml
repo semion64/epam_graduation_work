@@ -1,0 +1,130 @@
+﻿@using Entities;
+@using UIWeb.Helper;
+
+@{
+    Layout = null;
+
+    if (IsAjax && IsPost)
+    {
+        var user = Session["LoginUser"] as UserDTO;
+        if (user == null)
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"access\", \"back\": \"text\", \"text\": \"Отказано в доступе\" }");
+            return;
+        }
+
+        if (Request.Params["test"] == null)
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"course\", \"back\": \"text\", \"text\": \"Теста не существует\" }");
+            return;
+        }
+
+        TestDTO test = null;
+        try
+        {
+            test = SiteHelper.logic.Test.GetById(Guid.Parse(Request.Params["test"]));
+        }
+        catch (Exception)
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"course\", \"back\": \"text\", \"text\": \"Теста не существует\" }");
+            return;
+        }
+
+        if (test == null)
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"course\", \"back\": \"text\", \"text\": \"Теста не существует\" }");
+            return;
+        }
+
+        if (!SiteHelper.CheckTestForAdmin(test.Id, user.Id))
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"access\", \"back\": \"text\", \"text\": \"Отказано в доступе\" }");
+            return;
+        }
+
+
+        if (Request.Params["act"] != null)
+        {
+            if (Request.Params["val"] == null)
+            {
+                Response.Write("{ \"succ\": false, \"cause\": \"val\", \"back\": \"text\", \"text\": \"Нулевое значение\" }");
+                return;
+            }
+
+            switch (Request.Params["act"])
+            {
+                case "name":
+                    {
+                        if (Request.Params["val"].Length < 5 || Request.Params["val"].Length > 2500)
+                        {
+                            Response.Write("{ \"succ\": false, \"cause\": \"name\", \"back\": \"text\", \"text\": \"Название должно иметь от 5 до 255 символов\" }");
+                            return;
+                        }
+
+                        test.Name = Request.Params["val"].Trim();
+                        break;
+                    }
+                case "text":
+                    {
+                        if (Request.Params["val"].Length > 2500)
+                        {
+                            Response.Write("{ \"succ\": false, \"cause\":\"text\", \"back\": \"text\", \"text\": \"Текст должен быть короче 2500 символов\" }");
+                            return;
+                        }
+
+                        test.Text = Request.Params["val"].Trim();
+                        break;
+                    }
+                case "timeLimit":
+                    {
+                        short time = 0;
+                        if (!short.TryParse(Request.Params["val"], out time) || time < 0 || time > 9999)
+                        {
+                            Response.Write("{ \"succ\": false, \"cause\":\"text\", \"back\": \"text\", \"text\": \"время должно иметь значение от 0 до 9999\" }");
+                            return;
+                        }
+                        test.TimeLimit = time;
+                    }
+
+                    break;
+                default:
+                    {
+                        Response.Write("{ \"succ\": false, \"cause\": \"act\", \"back\": \"text\", \"text\":\"неверное действие\" }");
+                        return;
+                    }
+            }
+
+            try
+            {
+                if (SiteHelper.logic.Test.Update(test))
+                {
+                    Response.Write("{ \"succ\": true, \"back\": \"val\" }");
+                    return;
+                }
+                else
+                {
+                    Response.Write("{ \"succ\": false, \"caues\":\"db\", \"back\": \"text\", \"text\":\"Попробуйте еще раз\" }");
+                    return;
+                }
+            }
+            catch
+            {
+                Response.Write("{ \"succ\": false, \"caues\":\"db\", \"back\": \"text\", \"text\":\"Попробуйте еще раз\" }");
+                return;
+            }
+
+        }
+        else
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"act\", \"back\": \"text\", \"text\":\"неверное действие\" }");
+            return;
+        }
+    }
+    else
+    {
+        if (IsPost)
+        {
+            //...
+        }
+    }
+}

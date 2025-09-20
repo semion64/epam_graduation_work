@@ -1,0 +1,46 @@
+﻿@using UIWeb.Helper;
+@using Entities;
+
+@{
+    Layout = null;
+
+    if (IsAjax && IsPost)
+    {
+        if (Request.Params["id"] != null)
+        {
+            try
+            {
+                Guid id = Guid.Parse(Request.Params["id"]);
+                if (SiteHelper.CheckAnswerForAdmin(id, ((UserDTO)Session["LoginUser"]).Id))
+                {
+                    SiteHelper.logic.Answer.Delete(id);
+                    Response.Write(string.Format("{{ \"succ\": true, \"id\": \"{0}\" }}", id));
+                    return;
+                    
+                }
+                else
+                {
+                    Response.Write("{ \"succ\": false, \"cause\": \"access\" }");
+                    return;
+                }
+            }
+            catch
+            {
+                Response.Write("{ \"succ\": false, \"cause\": \"access\" }");
+                return;
+            }
+        }
+        else
+        {
+            Response.Write("{ \"succ\": false, \"cause\": \"id\" }");
+            return;
+        }
+    }
+    else
+    {
+        if (IsPost)
+        {
+            //...
+        }
+    }
+}

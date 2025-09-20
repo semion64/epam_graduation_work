@@ -1,0 +1,77 @@
+﻿@using UIWeb.Helper;
+@using Entities;
+
+@{
+    TestDTO test = null;
+    CourseDTO cours = null;
+    var user = Session["LoginUser"] as UserDTO;
+
+    try
+    {
+        if (Request.Params["id"] != null)
+        {
+            test = SiteHelper.logic.Test.GetById(Guid.Parse(Request.Params["id"].ToString()));
+            cours = SiteHelper.logic.Course.GetById(test.CourseId);
+        }
+        else
+        {
+            Response.Redirect("~/Pages/Errors/IncorrectId.cshtml");
+            return;
+        }
+    }
+    catch
+    {
+        Response.Redirect("~/Pages/Errors/IncorrectId.cshtml");
+        return;
+    }
+
+    if (user == null || !SiteHelper.CheckTestForAdmin(test.Id, user.Id))
+    {
+        Response.Redirect("~/Pages/Errors/AccessDenied.cshtml");
+        return;
+    }
+
+    Page.MainTitle = "Просмотр курса";
+}
+
+@if (cours == null)
+{
+    Response.Redirect("~/Pages/Errors/IncorrectId.cshtml");
+    return;
+}
+
+<input type="hidden" id="testId" value="@test.Id" />
+<button class="btn btn-sm center" id="deleteTest"><i class="glyphicon glyphicon-remove"></i> Удалить</button>
+
+@RenderPage("~/Pages/Partials/FullView/_Test.cshtml", test);
+
+@{
+    var questions = SiteHelper.logic.Question.GetAllForTest(test.Id).ToList();
+}
+
+<div id="questionsContainer">
+    @RenderPage("~/Pages/Partials/Lists/_QuestionsEditable.cshtml", questions, true)
+</div>
+<form method="post" action="~/Pages/Actions/Question/Add.cshtml" id="questForm" enctype="multipart/form-data">
+    <div class="form-group">
+        <label for="questText">Вопрос:</label>
+        <textarea class="form-control" name="text" id="questText" placeholder="Текст вопроса (максимум 2500 символов)">
+        </textarea>
+    </div>
+    <div class="form-group">
+        <label for="exampleInputFile">Фотография</label>
+        <input name="ava" type="file" id="questAva">
+        <p class="help-block">Изображение</p>
+    </div>
+    <input type="hidden" name="testId" value="@test.Id" />
+    <input type="hidden" name="weight" value="1" />
+    <input type="hidden" name="type" value="1" />
+    <button type="submit" class="btn btn-default">Добавить вопрос</button>
+</form>
+
+@section scriptAddQuestion{
+    <script src="~/Scripts/myown/Edit.js"></script>
+    <script src="~/Scripts/myown/Tests/editQuest.js"></script>
+    <script type="text/javascript" src="~/Scripts/myown/Tests/addQuest.js"></script>
+    <script src="~/Scripts/myown/Tests/EditTest.js"></script>>
+}

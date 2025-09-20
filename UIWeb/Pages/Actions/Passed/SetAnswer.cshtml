@@ -1,0 +1,31 @@
+﻿@using UIWeb.Helper;
+@using Entities;
+
+@{
+    if (IsAjax && IsPost)
+    {
+        Layout = "";
+
+        var user = Session["LoginUser"] as UserDTO;
+        Guid questionId;
+        Guid answerId;
+        var currPass = Cache["CurrentPass"] as PassedDTO;
+        
+        if (currPass == null)
+        {
+            return;
+        }
+
+        if (Guid.TryParse(Request.Params["answerId"], out answerId))
+        {
+            if (Guid.TryParse(Request.Params["questId"], out questionId))
+            {
+                if(SiteHelper.logic.Passed.SetAnswer(currPass.Id, questionId, answerId))
+                {
+                    Response.Write("ok");
+                    return;
+                }
+            }
+        }
+    }
+}

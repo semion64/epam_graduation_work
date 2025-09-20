@@ -1,0 +1,8 @@
+﻿@using UIWeb.Helper
+
+@{
+    SiteHelper.logic.User.LogOut();
+    FormsAuthentication.SignOut();
+    Response.Redirect("~/Default.cshtml");
+    Session["LoginUser"] = null;
+}

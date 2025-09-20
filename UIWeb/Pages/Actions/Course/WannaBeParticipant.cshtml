@@ -1,0 +1,95 @@
+﻿@using UIWeb.Helper;
+@using Entities;
+
+@RenderPage("~/Pages/Scripts/MustAuth.cshtml")
+
+@{
+    if (IsAjax && IsPost)
+    {
+        Layout = null;
+
+        if (Request.Params["act"] != null && Request.Params["course"] != null)
+        {
+            Guid courseId;
+            CourseDTO course = null;
+
+            if (Guid.TryParse(Request.Params["course"], out courseId))
+            {
+                try
+                {
+                    course = SiteHelper.logic.Course.GetById(courseId);
+                }
+                catch
+                {
+                    Response.Write("{ \"result\": \"err\" }");
+                    return;
+                }
+
+                if (course == null)
+                {
+                    Response.Write("{ \"result\": \"err\" }");
+                    return;
+                }
+
+                switch (Request.Params["act"])
+                {
+                    case "add":
+                        {
+                            if (!SiteHelper.logic.Course.IsParticipant(courseId, ((UserDTO)Session["LoginUser"]).Id)
+                                && !SiteHelper.logic.Course.IsRequestParticipant(courseId, ((UserDTO)Session["LoginUser"]).Id))
+                            {
+                                try
+                                {
+                                    SiteHelper.logic.Course.SetParticipate(courseId, ((UserDTO)Session["LoginUser"]).Id, !course.IsPublic, true);
+                                    Response.Write(string.Format("{{\"result\" : \"add\", \"request\" : {0} }}", (!course.IsPublic).ToString().ToLower()));
+                                }
+                                catch(Exception ex)
+                                {
+                                    Response.Write("{ \"result\": \"adderr\" }");
+                                }
+                            }
+                            else
+                            {
+                                Response.Write("{ \"result\": \"adderr\" }");
+                            }
+                        }
+
+                        break;
+                    case "remove":
+                        {
+                            if (SiteHelper.logic.Course.IsParticipant(courseId, ((UserDTO)Session["LoginUser"]).Id))
+                            {
+                                try
+                                {
+                                    SiteHelper.logic.Course.SetParticipate(courseId, ((UserDTO)Session["LoginUser"]).Id, false, false);
+                                    Response.Write("{ \"result\": \"remove\" }");
+                                }
+                                catch
+                                {
+                                    Response.Write("{ \"result\": \"removeerr\" }");
+                                }
+                            }
+                            else
+                            {
+                                Response.Write("{ \"result\": \"removeerr\" }");
+                            }
+                        }
+
+                        break;
+                }
+            }
+            else
+            {
+                Response.Write("{ \"result\": \"err\" }");
+            }
+        }
+    }
+    else
+    {
+        if (IsPost)
+        {
+            //....
+        }
+    }
+
+}

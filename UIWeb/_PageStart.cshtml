@@ -1,0 +1,12 @@
+﻿@using UIWeb.Helper;
+@using Entities;
+
+@if (User.Identity.IsAuthenticated && Session["LoginUser"] == null)
+{
+    Session["LoginUser"] = SiteHelper.logic.User.GetByLogin(User.Identity.Name);
+   
+}
+
+@{
+    Layout = "_Layout.cshtml";
+}

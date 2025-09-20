@@ -1,0 +1,60 @@
+﻿@using UIWeb.Helper
+@using Entities
+
+@if (User.Identity.IsAuthenticated)
+{
+    var admin = "";
+    if (User.IsInRole(Entities.Roles.Admin.ToString()))
+    {
+        admin = "(Админ)";
+    }
+    <i class="glyphicon glyphicon-user"></i> <a href="~/Pages/MyProfile.cshtml"> @User.Identity.Name </a> @admin <a href="~/Pages/Scripts/Logout.cshtml">Выход</a>
+
+    var curPass = Cache["CurrentPass"] as PassedDTO;
+    var notEnd = Session["NotEndTest"] as TestDTO;
+    if (curPass != null)
+    {
+        if (notEnd == null)
+        {
+            try
+            {
+                notEnd = SiteHelper.logic.Test.GetById(curPass.TestId);
+            }
+            catch
+            {
+            }
+        }
+    }
+    else
+    {
+        notEnd = null;
+    }
+
+    Session["NotEndTest"] = notEnd;
+
+    if (notEnd != null)
+    {
+        <a href="~/Pages/TestPassed.cshtml?id=@notEnd.Id">@notEnd.Name</a>
+    }
+
+}
+else
+{
+    <form class="form-inline" action="~/Pages/Scripts/Login.cshtml" method="post">
+        <div class="form-group">
+            <label class="sr-only" for="exampleInputEmail3">Login</label>
+            <input type="text" name="login" class="form-control" id="exampleInputEmail3" placeholder="Login">
+        </div>
+        <div class="form-group">
+            <label class="sr-only" for="exampleInputPassword3">Password</label>
+            <input type="password" name="pass" class="form-control" id="exampleInputPassword3" placeholder="Password">
+        </div>
+        <!--div class="checkbox">
+            <label>
+                <input type="checkbox"> Запомнить
+            </label>
+        </div>-->
+        <button type="submit" class="btn btn-default">Войти</button>
+    </form>
+    
+}

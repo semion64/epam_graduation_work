@@ -1,0 +1,109 @@
+﻿@using UIWeb.Helper;
+@using Entities;
+
+@{
+
+    CourseDTO course = null;
+    var user = Session["LoginUser"] as UserDTO;
+    if (user == null)
+    {
+        Response.Redirect("~/Pages/Errors/AccessDenied.cshtml");
+        return;
+    }
+
+    try
+    {
+        if (Request.Params["id"] != null)
+        {
+            course = SiteHelper.logic.Course.GetById(Guid.Parse(Request.Params["id"].ToString()));
+        }
+        else
+        {
+            Response.Redirect("~/Pages/Errors/IncorrectId.cshtml");
+            return;
+        }
+    }
+    catch
+    {
+        Response.Redirect("~/Pages/Errors/IncorrectId.cshtml");
+        return;
+    }
+
+    bool isParticipant = SiteHelper.logic.Course.IsParticipant(course.Id, user.Id);
+    Page.MainTitle = "Просмотр курса";
+}
+
+
+@if (course == null)
+{
+    Response.Redirect("~/Pages/Errors/IncorrectId.cshtml");
+    return;
+}
+
+@if (course.UserId == user.Id)
+{
+    <button class="btn btn-sm center" id="deleteCourse"><i class="glyphicon glyphicon-remove"></i> Удалить</button>
+}
+
+@RenderPage("~/Pages/Partials/FullView/_Course.cshtml", course)
+
+
+
+<div class="row small-margin">
+@if (Session["LoginUser"] != null)
+{
+    if (isParticipant)
+    {
+        <button class="btn btn-danger center" id="wannaBeParticipant" value="remove" course="@course.Id">Отказаться от участия</button>
+    }
+    else if (SiteHelper.logic.Course.IsRequestParticipant(course.Id, user.Id))
+    {
+        <div class="center empty">Вы отправляли запрос на участие, ждите подтверждения</div>
+    }
+    else
+    {
+        <button class="btn btn-success center" id="wannaBeParticipant" value="add" course="@course.Id">Участвовать</button>
+    }
+}
+</div>
+
+@if (isParticipant || course.IsPublic)
+{
+    var tests = SiteHelper.logic.Test.GetByCourse(course.Id).ToList();
+
+    if (tests.Count > 0)
+    {
+        @RenderPage("~/Pages/Partials/Lists/_Tests.cshtml", tests)
+    }
+    else
+    {
+        @RenderPage("~/Pages/Partials/_Empty.cshtml", "В данном курсе ещё нет тестов")
+    }
+}
+
+@section scriptWannaBeParticipant{
+    <script type="text/javascript" src="~/Scripts/myown/WannaByParticipant.js"></script>
+}
+
+@if (course.UserId == user.Id)
+{
+    @section scriptEditCourse{
+        <script>
+            var courseId = "@course.Id",
+                coursIsPublic =
+                @if (course.IsPublic)
+                {
+                    <text>true</text>
+                }
+                else
+                {
+                    <text> false</text>
+                };
+        </script>
+        <script src="~/Scripts/myown/Courses/EditCourse.js"></script>
+    }
+
+    @section scriptEdit{
+        <script src="~/Scripts/myown/Edit.js"></script>
+    }
+}

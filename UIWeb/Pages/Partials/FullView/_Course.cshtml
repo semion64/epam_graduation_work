@@ -1,0 +1,37 @@
+﻿@{
+    var course = PageData[0] as Entities.CourseDTO;
+}
+
+@if (course != null)
+{
+    <div class="container unit-container" id="courseDetail">
+        <div class="row unit-title" ><!--
+            --><div class="col-xs-10" id="courseName">@course.Name</div>
+        <!--
+        --></div>
+        <div class="row">
+            <div class="col-xs-12 col-sm-4 unit-image">
+                @RenderPage("~/Pages/Partials/Images/_BigAva.cshtml", course)
+            </div>
+            <div class="col-xs-12 col-sm-8"><!--
+                --><div class="unit-text detal-text" id="courseText"><!--
+                    -->@course.Text<!--
+                --></div><div class="hr margin-top margin-bottom"></div>
+                <div id="courseDate">Дата создания: @course.Date.ToString("dd.MM.yyyy")</div>
+                <div id="courseIsPublic">
+                    Доступ:
+                    @if (course.IsPublic)
+                    {
+                        <i class="course-open glyphicon glyphicon-cloud" title="Любой желающий может проходить тесты данного курса"></i>
+                        <span class="course-open">Открытый</span>
+                    }
+                    else
+                    {
+                        <i class="course-close glyphicon glyphicon-lock" title="Только участники курса могут проходить его тесты"></i>
+                        <span class="course-open">Закрытый</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}

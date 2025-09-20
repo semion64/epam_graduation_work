@@ -1,0 +1,38 @@
+﻿@using Entities
+
+@{
+    string val = "";
+    if (PageData[0] is UserDTO)
+    {
+        var item = (UserDTO)PageData[0];
+        if (item.Image != null)
+        {
+            val = item.Image.Id.ToString();
+        }
+        else
+        {
+            val = "glyphicon-user";
+        }
+    }
+    else if(PageData[0] is CourseDTO)
+    {
+        var item = (CourseDTO)PageData[0];
+        if (item.Image != null)
+        {
+            val = item.Image.Id.ToString();
+        }
+        else
+        {
+            val = "glyphicon-road";
+        }
+    }
+}
+
+@if (val.Length > 20)
+{
+    <img src="~/Pages/Image.cshtml?id=@val&size=small" class="small-ava-icon" />
+}
+else
+{
+    <i class="glyphicon @val small-ava-icon"></i>
+}

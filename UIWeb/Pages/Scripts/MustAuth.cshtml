@@ -1,0 +1,7 @@
+﻿    @if (!User.Identity.IsAuthenticated)
+    {
+        Response.Redirect("~/Pages/Errors/AccessDenied.cshtml");
+        return;
+    }
+
+

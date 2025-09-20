@@ -1,0 +1,14 @@
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\Interfaces\bin\Debug\Interfaces.dll
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\Interfaces\bin\Debug\Interfaces.pdb
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\Interfaces\bin\Debug\Entities.dll
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\Interfaces\bin\Debug\Entities.pdb
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\Interfaces\obj\Debug\Interfaces.csprojResolveAssemblyReference.cache
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\Interfaces\obj\Debug\Interfaces.dll
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\Interfaces\obj\Debug\Interfaces.pdb
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\01\Interfaces\bin\Debug\Interfaces.dll
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\01\Interfaces\bin\Debug\Interfaces.pdb
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\01\Interfaces\bin\Debug\Entities.dll
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\01\Interfaces\bin\Debug\Entities.pdb
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\01\Interfaces\obj\Debug\Interfaces.csprojResolveAssemblyReference.cache
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\01\Interfaces\obj\Debug\Interfaces.dll
+C:\Study\work\epam\trainings_2015\tasks\GraduationWork\01\Interfaces\obj\Debug\Interfaces.pdb

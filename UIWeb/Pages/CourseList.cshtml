@@ -1,0 +1,25 @@
+﻿@using UIWeb.Helper;
+@using Entities;
+
+@{ 
+    List<CourseDTO> courses = null;
+    Page.MainTitle = "Поиск курсов";
+    try
+    {
+        courses = SiteHelper.logic.Course.GetAll().ToList();
+    }
+    catch
+    {
+        @RenderPage("~/Pages/Partials/_Empty.cshtml", "произошла ошибка при загрузке списка");
+        return;
+    }
+}
+
+@if (courses != null && courses.Count > 0)
+{
+    @RenderPage("~/Pages/Partials/Lists/_Courses.cshtml", courses);
+}
+else
+{
+    @RenderPage("~/Pages/Partials/_Empty.cshtml", "ни одного курса не создано");
+}

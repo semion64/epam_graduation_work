@@ -1,0 +1,127 @@
+﻿@using UIWeb.Helper
+@using Entities;
+
+@RenderPage("~/Pages/Scripts/MustAuth.cshtml")
+
+@{
+
+    Page.MainTitle = "Создание теста";
+
+    bool err = false, errName = false, errCourse = false, errTimeLimit=false, errText = false;
+    string name = "";
+    string text = "";
+    List<string> errList = new List<string>();
+    short timeLimit = 0;
+    Guid course = new Guid();
+    Guid testId = new Guid();
+
+    var courses = SiteHelper.logic.Course.WhereUserAdmin(((UserDTO)Session["LoginUser"]).Id).ToArray();
+
+    if (IsPost)
+    {
+        try
+        {
+            course = Guid.Parse(Request.Params["course"]);
+            if (!SiteHelper.logic.Course.CheckCourseForAdmin(course, ((UserDTO)Session["LoginUser"]).Id))
+            {
+                errCourse = true;
+                errList.Add("Ошибка при валидации курса");
+            }
+        }
+        catch
+        {
+            errCourse = true;
+            errList.Add("Ошибка при валидации курса");
+        }
+
+        if (Request.Params["timeLimit"] == null || !short.TryParse(Request.Params["timeLimit"], out timeLimit) || timeLimit < 0 || timeLimit > 9999)
+        {
+            errTimeLimit = true;
+            errList.Add("Некорректный лимит времени (введите значение от 0 до 9999)");
+        }
+
+        if (Request.Params["name"] != null && Request.Params["name"].Trim().Length >= 5  && Request.Params["name"].Trim().Length <= 255)
+        {
+            name = Request.Params["name"].Trim();
+        }
+        else
+        {
+            errList.Add(string.Format("Введите название (от 0 до {0} символов)", SiteHelper.MaxNameLength));
+            errName = true;
+        }
+
+        if (Request.Params["text"] != null)
+        {
+            text = Request.Params["text"].Trim();
+            if (text.Length > 2500)
+            {
+                errText = true;
+                errList.Add(string.Format("Описание должно быть короче {0} символов)", SiteHelper.MaxTextLength));
+            }
+        }
+
+        err = errName || errTimeLimit || errCourse || errText;
+        if (!err)
+        {
+            try
+            {
+                testId = Guid.NewGuid();
+                SiteHelper.logic.Test.Create(new TestDTO(testId, course,
+                name, text, DateTime.Now, false, timeLimit, 0), course);
+            }
+            catch (Exception)
+            {
+                err = true;
+                errName = true;
+                errList.Add("Ошибка. Возможно тест уже был создан.");
+            }
+        }
+    }
+}
+
+@if (err)
+{
+    @RenderPage("../../Partials/_FormIncorrect.cshtml", errList);
+}
+else
+{
+    if (IsPost)
+    {
+        Response.Redirect(string.Format("~/Pages/TestEdit.cshtml?id={0}", testId));
+        return;
+    }
+}
+
+@if (courses.Length > 0)
+{
+<form method="post" enctype="multipart/form-data">
+    <div class="form-group @if (errName)
+    {<text>has-error</text>} ">
+        <label for="name">Выберите курс</label>
+        <select class="form-control" name="course" id="course" placeholder="Выберите курс">
+            @foreach (var item in courses)
+            {
+                <option value="@item.Id" class="ellipsis">@item.Name</option>
+            }
+        </select>
+    </div>
+
+    <div class="form-group @if (errName){<text>has-error</text>} ">
+        <label for="name">Название теста</label>
+        <input type="text" class="form-control" name="name" id="name" placeholder="Название" value="@name" maxlength="@SiteHelper.MaxNameLength">
+    </div>
+    <div class="form-group">
+        <label for="surname">Описание</label>
+        <textarea id="text" name="text" class="form-control" placeholder="Описание (максимум 2500 символов)" maxlength="@SiteHelper.MaxTextLength">@text</textarea>
+    </div>
+    <div class="form-group @if (errTimeLimit){<text>has-error</text>}">
+        <label for="timeLimit">Лимит времени</label>
+        <input type="text" id="timeLimit" name="timeLimit" class="form-control" placeholder="В минутах" maxlength="4" value="@timeLimit" />
+    </div>
+    <button type="submit" class="btn btn-default">Создать тест</button>
+</form>
+}
+else
+{
+    @RenderPage("~/Pages/Partials/_Empty.cshtml", "Значала создайте курс");
+}

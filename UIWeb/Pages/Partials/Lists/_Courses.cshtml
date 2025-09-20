@@ -1,0 +1,11 @@
+﻿@{
+    var courses = PageData[0] as IEnumerable<Entities.CourseDTO>;
+}
+
+@if (courses != null)
+{
+    foreach (var item in courses)
+    {
+        @RenderPage("~/Pages/Partials/Units/_Course.cshtml", item)
+    }
+}

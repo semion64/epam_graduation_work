@@ -1,0 +1,24 @@
+﻿@using UIWeb.Helper;
+@using UserEntities;
+
+@{ 
+    bool err = false;
+    try
+    {
+        SiteHelper.logic.Award.Save();
+        SiteHelper.logic.User.Save();
+    }
+    catch
+    {
+        err = true;
+    }
+}
+
+@if (!err)
+{
+    <div class="alert alert-success">Сохранено</div>
+}
+else
+{
+    <div class="alert  alert-danger">Ошибка</div>
+}

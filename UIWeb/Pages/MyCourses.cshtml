@@ -1,0 +1,46 @@
+﻿@using UIWeb.Helper;
+@using Entities;
+
+@RenderPage("~/Pages/Scripts/MustAuth.cshtml")
+@{
+    var user = Session["LoginUser"] as UserDTO;
+    if (user == null)
+    {
+        Response.Redirect("~/Pages/Errors/AccessDenied.cshtml");
+        return;
+    }
+
+
+    List<CourseDTO> courses = null;
+    Page.MainTitle = "Мои курсы";
+
+    try
+    {
+        if (Request.Params["byme"] != null)
+        {
+            courses = SiteHelper.logic.Course.WhereUserAdmin(user.Id).ToList();
+        }
+        else
+        {
+            courses = SiteHelper.logic.Course.SelectWhereUserParticipant(user.Id).ToList();
+        }
+    }
+    catch
+    {
+    }
+}
+
+<ul class="nav nav-tabs">
+    <li role="presentation" @if (Request.Params["byme"] == null) { <text>class="active"</text> }><a href="~/Pages/MyCourses.cshtml">Я участник</a></li>
+    <li role="presentation" @if (Request.Params["byme"] != null) { <text>class="active"</text> }><a href="~/Pages/MyCourses.cshtml?byme=1">Созданные мною</a></li>
+</ul>
+
+@if (courses != null && courses.Count > 0)
+{
+    @RenderPage("~/Pages/Partials/Lists/_Courses.cshtml", courses);
+}
+else
+{
+    @RenderPage("~/Pages/Partials/_Empty.cshtml",
+    Request.Params["byme"] == null ? "вы не являетесь участником ни одного курса" : "вы пока не создали ни одного курса");
+}
